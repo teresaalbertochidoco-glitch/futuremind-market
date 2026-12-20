@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FutureMind Market</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f7fb;color:#172033}
+header,footer{background:#101c32;color:white;text-align:center;padding:24px 16px}header h1{color:#52c7ff;margin:0}
+nav{background:#1b2d49;padding:14px;display:flex;justify-content:center;gap:18px;flex-wrap:wrap}nav a{color:white;text-decoration:none}
+.hero{text-align:center;padding:42px 18px;background:#dceeff}section{padding:24px 16px;max-width:1100px;margin:auto}
+h2{text-align:center}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.card{background:white;padding:18px;border-radius:12px;box-shadow:0 3px 12px #0001;margin-bottom:12px}
+.center,.product-card{text-align:center}.price{font-size:20px;font-weight:bold;color:#087dcc}
+button{background:#087dcc;color:white;border:0;padding:12px 17px;border-radius:7px;cursor:pointer;margin:4px}
+button.secondary{background:#526176}button.danger{background:#b42318}button:disabled{opacity:.6;cursor:not-allowed}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ccd3df;border-radius:7px;margin:5px 0 12px;font:inherit}
+textarea{min-height:90px}label{display:block;font-weight:bold;margin-top:8px}
+.small{color:#64748b;font-size:13px}.notice{padding:12px;border-radius:8px;background:#eaf3ff;margin:12px 0}
+.hidden{display:none!important}.muted{color:#64748b}.product-image{width:100%;height:190px;object-fit:cover;border-radius:9px;background:#eef2f7;margin-bottom:10px}
+nav{position:sticky;top:0;z-index:20;box-shadow:0 2px 10px #0003}
+nav a{padding:6px 10px;border-radius:6px}nav a:hover{background:#ffffff22}
+.hero{background:linear-gradient(135deg,#dceeff,#bfe3ff);padding:56px 18px}.hero h2{font-size:clamp(28px,6vw,44px);margin:0 0 8px}
+.card{transition:transform .15s,box-shadow .15s}.product-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0002}
+.badge{background:#b42318;color:#fff;border-radius:99px;padding:1px 7px;font-size:12px}
+.btn{display:inline-block;background:#25d366;color:#fff;text-decoration:none;padding:12px 17px;border-radius:7px;margin:6px}.btn.mail{background:#087dcc}
+button:hover:not(:disabled){filter:brightness(1.1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:#101c32;color:#fff;padding:12px 18px;border-radius:8px;opacity:0;transition:.25s;z-index:50}.toast.show{transform:translateX(-50%);opacity:1}
+</style>
+</head>
+<body>
+<header><h1>FutureMind Market</h1><p>GLOBAL DIGITAL &amp; SHOPPING STORE</p></header>
+<nav>
+<a href="#inicio">Início</a><a href="#produtos">Produtos</a><a href="#servicos">Serviços</a>
+<a href="#carrinho">Carrinho <span id="badge" class="badge hidden">0</span></a><a href="#historico">Minhas encomendas</a><a href="#conta">Conta</a><a href="#vendedor">Vender</a>
+<a href="#admin" id="adminNav" class="hidden">Administração</a><a href="#contacto">Contacto</a>
+</nav>
+<main>
+<div class="hero" id="inicio"><h2>Shop without limits.</h2><p>Descobre produtos, tecnologia e serviços digitais.</p><button onclick="irPara('produtos')">Explorar produtos</button></div>
+<section id="produtos"><h2>Produtos</h2><input id="pesquisa" type="search" placeholder="Pesquisar produtos..." oninput="mostrarCatalogo()"><p id="estadoCatalogo" class="small center">A carregar produtos...</p><div id="catalogo" class="grid"></div></section>
+<section id="servicos"><h2>Serviços</h2><div class="grid">
+<div class="card center"><h3>🎨 Design gráfico</h3><p>Logótipos e cartazes profissionais.</p></div>
+<div class="card center"><h3>🌐 Criação de websites</h3><p>Websites para empresas e projectos.</p></div>
+<div class="card center"><h3>🤖 Inteligência Artificial</h3><p>Soluções digitais inteligentes.</p></div>
+</div></section>
+<section id="carrinho"><h2>🛒 Carrinho</h2><div class="card"><div id="itens">O carrinho está vazio.</div><h3>Total: <span id="total">$0.00</span></h3><button id="btnContinuar" onclick="irPara('encomenda')" disabled>Continuar</button></div></section>
+<section id="encomenda"><h2>Finalizar encomenda</h2><div class="card"><form id="formPedido">
+<label for="nome">Nome completo</label><input id="nome" required>
+<label for="emailPedido">E-mail</label><input id="emailPedido" type="email" required>
+<label for="pais">País</label><input id="pais" required>
+<button id="btnPedido" type="submit">Criar encomenda</button>
+</form><p id="resultado" role="status"></p><p class="small">É necessário iniciar sessão. A encomenda será guardada na base de dados. Os dados de contacto servem para enviares o comprovativo por WhatsApp no passo seguinte.</p></div></section>
+<section id="pagamento"><h2>Pagamento</h2><div class="card">
+<p>Encomenda: <strong id="idEncomenda">Ainda não criada</strong></p>
+<p>Total: <strong id="valorPagamento">$0.00 USD</strong></p>
+<label for="metodo">Método de pagamento</label>
+<select id="metodo"><option value="">Selecciona um método</option><option value="mpesa">M-Pesa</option><option value="emola">e-Mola</option><option value="mkesh">mKesh</option></select>
+<button id="btnPagamento" onclick="prepararPagamento()">Registar pagamento</button>
+<p id="estadoPagamento" role="status">Cria primeiro uma encomenda.</p><p id="linkWhats" class="center"></p>
+<p class="small">Esta etapa apenas regista um pagamento pendente. Não abre o M-Pesa/e-Mola/mKesh e não transfere dinheiro. A integração oficial e a confirmação automática ainda precisam de ser configuradas.</p>
+</div></section>
+
+<section id="historico"><h2>Minhas encomendas</h2>
+<div class="card">
+<p class="small">Aqui podes consultar as tuas compras, pagamentos e estado de entrega. Inicia sessão para carregar o teu histórico.</p>
+<button id="btnHistorico" onclick="carregarHistorico()">Actualizar histórico</button>
+<p id="estadoHistorico" role="status">Inicia sessão para consultar as tuas encomendas.</p>
+<div id="listaHistorico"></div>
+</div></section>
+
+<section id="conta"><h2>Conta</h2><div class="card"><p id="estadoConta" class="notice">Ainda não iniciaste sessão.</p><div id="formAuth">
+<h3>Criar conta</h3><label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="email">
+<label for="authPassword">Palavra-passe</label><input id="authPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
+<button onclick="criarConta()">Criar conta</button><hr><h3>Iniciar sessão</h3><button class="secondary" onclick="entrar()">Entrar</button></div>
+<button id="btnSair" class="danger hidden" onclick="sair()">Terminar sessão</button><p id="mensagemAuth" role="status"></p></div></section>
+<section id="vendedor"><h2>Quero vender na FutureMind Market</h2><div class="card">
+<p>Cria uma conta ou inicia sessão. Depois envia a tua candidatura. Só vendedores aprovados poderão publicar produtos.</p>
+<form id="formCandidatura"><label for="nomeLoja">Nome do vendedor ou negócio</label><input id="nomeLoja" required>
+<label for="paisVendedor">País</label><input id="paisVendedor" required>
+<label for="descricaoVendedor">O que pretendes vender?</label><textarea id="descricaoVendedor"></textarea>
+<button type="submit">Enviar candidatura</button></form><p id="estadoCandidatura" role="status"></p></div>
+<div id="areaVendedor" class="card hidden"><h3>Adicionar produto</h3><form id="formProduto">
+<label for="novoNome">Nome do produto</label><input id="novoNome" required>
+<label for="novaDescricao">Descrição</label><textarea id="novaDescricao"></textarea>
+<label for="novoPreco">Preço em USD</label><input id="novoPreco" type="number" min="0.01" step="0.01" required>
+<label for="fotoProduto">Fotografia do produto (JPEG, PNG ou WebP; máximo 5 MB)</label><input id="fotoProduto" type="file" accept="image/jpeg,image/png,image/webp" required>
+<p class="small">Escolhe uma fotografia da galeria do teu telemóvel. A imagem será enviada para o Supabase Storage.</p>
+<button type="submit">Enviar produto para aprovação</button></form><p id="mensagemProduto" role="status"></p>
+<h3>Os meus produtos</h3><div id="produtosVendedor" class="grid"></div></div></section>
+<section id="admin" class="hidden"><h2>Painel administrativo</h2><div class="card"><h3>Candidaturas de vendedores</h3><div id="listaCandidaturas">A carregar...</div></div>
+<div class="card"><h3>Produtos para aprovação</h3><div id="listaProdutosPendentes">A carregar...</div></div>
+<div class="card"><h3>Pagamentos pendentes</h3><div id="listaPagamentos">A carregar...</div></div>
+<p class="small">Confirma pagamentos apenas depois de verificares o recebimento real no operador móvel.</p>
+</section>
+<section id="contacto"><h2>Contacto</h2><p class="center">FutureMind Market — O teu mercado global.</p><div id="contactos" class="center"></div></section>
+</main><footer><p>© 2026 FutureMind Market</p><p>Todos os direitos reservados.</p></footer>
+<div id="toast" class="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+const SUPABASE_URL="https://vygtgfyydqoshdwyfuho.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_CG34khDhgi3Y1na84aXTvw__wWBBzWl";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const BUCKET="product-images";
+// CONFIGURAÇÃO: preenche o teu WhatsApp (ex.: "258841234567"), e-mail e a taxa USD→MT
+const CONFIG={WHATSAPP:"258874973955",EMAIL:"Teresaalbertochidoco@gmail.com",MZN_POR_USD:64};
+function preco(v){const n=Number(v);return "$"+n.toFixed(2)+" (≈ "+Math.round(n*CONFIG.MZN_POR_USD).toLocaleString("pt-PT")+" MT)"}
+function aviso(t){const x=document.getElementById("toast");x.textContent=t;x.classList.add("show");clearTimeout(aviso.t);aviso.t=setTimeout(()=>x.classList.remove("show"),2000)}
+function mostrarContactos(){const a=document.getElementById("contactos");a.replaceChildren();
+ if(CONFIG.WHATSAPP){const l=el("a","📲 WhatsApp","btn");l.href="https://wa.me/"+CONFIG.WHATSAPP;l.target="_blank";l.rel="noopener";a.appendChild(l)}
+ if(CONFIG.EMAIL){const l=el("a","✉️ "+CONFIG.EMAIL,"btn mail");l.href="mailto:"+CONFIG.EMAIL;a.appendChild(l)}
+ if(!a.children.length)a.textContent="Contactos em breve."}
+function contactoWhats(msg){const a=document.getElementById("linkWhats");a.replaceChildren();if(!CONFIG.WHATSAPP)return;const l=el("a","📲 Enviar comprovativo por WhatsApp","btn");l.href="https://wa.me/"+CONFIG.WHATSAPP+"?text="+encodeURIComponent(msg);l.target="_blank";l.rel="noopener";a.appendChild(l)}
+let utilizadorActual=null,carrinho=[],produtos=[],meusProdutos=[],candidaturaActual=null,souAdmin=false;
+let encomendaActual=null;
+function irPara(id){document.getElementById(id).scrollIntoView({behavior:"smooth"})}
+function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=String(txt??"");if(cls)n.className=cls;return n}
+function imagem(url,alt){if(!url)return null;const im=document.createElement("img");im.className="product-image";im.src=url;im.alt=alt||"Fotografia do produto";im.loading="lazy";return im}
+async function carregarCatalogo(){
+ const estado=document.getElementById("estadoCatalogo");estado.textContent="A carregar produtos...";
+ const {data,error}=await supabaseClient.from("products").select("id,seller_id,name,description,price,status,image_url").eq("status","approved").order("created_at",{ascending:false});
+ if(error){estado.textContent="Não foi possível carregar os produtos. Verifica a ligação e as permissões.";console.error(error);return}
+ produtos=data||[];estado.textContent=produtos.length?"":"Ainda não há produtos aprovados.";mostrarCatalogo()
+}
+function mostrarCatalogo(){
+ const area=document.getElementById("catalogo"),termo=document.getElementById("pesquisa").value.trim().toLowerCase();area.replaceChildren();
+ produtos.filter(p=>String(p.name).toLowerCase().includes(termo)||String(p.description||"").toLowerCase().includes(termo)).forEach(p=>{
+  const c=el("div",undefined,"card product-card");const im=imagem(p.image_url,p.name);if(im)c.appendChild(im);
+  c.appendChild(el("h3",p.name));c.appendChild(el("p",p.description||"Sem descrição."));c.appendChild(el("p",preco(p.price),"price"));
+  const b=el("button","Adicionar ao carrinho");b.onclick=()=>comprar(p);c.appendChild(b);area.appendChild(c)
+ })
+}
+function comprar(p){carrinho.push({id:p.id,nome:p.name,preco:Number(p.price)});atualizarCarrinho();aviso(p.name+" adicionado ao carrinho")}
+function atualizarCarrinho(){
+ const area=document.getElementById("itens");area.replaceChildren();let total=0;const g={};
+ carrinho.forEach(it=>{total+=it.preco;(g[it.id]=g[it.id]||{it,q:0}).q++});
+ Object.values(g).forEach(({it,q})=>{const l=el("p",q+" × "+it.nome+" — "+preco(it.preco*q)+" ");
+  const m=el("button","−","secondary"),a=el("button","+","secondary");
+  m.onclick=()=>{carrinho.splice(carrinho.findIndex(x=>x.id===it.id),1);atualizarCarrinho()};
+  a.onclick=()=>{carrinho.push({...it});atualizarCarrinho()};l.append(m,a);area.appendChild(l)});
+ if(!carrinho.length)area.textContent="O carrinho está vazio.";
+ document.getElementById("total").textContent=preco(total);
+ const b=document.getElementById("badge");b.textContent=carrinho.length;b.classList.toggle("hidden",!carrinho.length);
+ document.getElementById("btnContinuar").disabled=!carrinho.length
+}
+async function criarConta(){
+ const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value,msg=document.getElementById("mensagemAuth");
+ if(!email||password.length<6){msg.textContent="Introduz um e-mail válido e uma palavra-passe com pelo menos 6 caracteres.";return}
+ msg.textContent="A criar conta...";const {data,error}=await supabaseClient.auth.signUp({email,password});
+ if(error){msg.textContent="Erro ao criar conta: "+error.message;return}
+ if(!data.session)msg.textContent="Conta criada. Confirma o teu e-mail, se o Supabase pedir, e depois inicia sessão.";else{msg.textContent="Conta criada com sucesso.";await actualizarSessao()}
+}
+async function entrar(){
+ const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value,msg=document.getElementById("mensagemAuth");
+ if(!email||!password){msg.textContent="Introduz o e-mail e a palavra-passe.";return}
+ msg.textContent="A iniciar sessão...";const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){msg.textContent="Não foi possível iniciar sessão: "+error.message;return}msg.textContent="Sessão iniciada.";await actualizarSessao()
+}
+async function sair(){const {error}=await supabaseClient.auth.signOut();if(error){document.getElementById("mensagemAuth").textContent=error.message;return}encomendaActual=null;await actualizarSessao()}
+async function actualizarSessao(){
+ const {data}=await supabaseClient.auth.getSession();utilizadorActual=data.session?data.session.user:null;souAdmin=false;candidaturaActual=null;
+ const estado=document.getElementById("estadoConta"),auth=document.getElementById("formAuth"),sairBtn=document.getElementById("btnSair"),nav=document.getElementById("adminNav"),admin=document.getElementById("admin"),vendedor=document.getElementById("areaVendedor");
+ if(!utilizadorActual){estado.textContent="Ainda não iniciaste sessão.";auth.classList.remove("hidden");sairBtn.classList.add("hidden");nav.classList.add("hidden");admin.classList.add("hidden");vendedor.classList.add("hidden");document.getElementById("estadoCandidatura").textContent="Inicia sessão para enviares uma candidatura.";document.getElementById("produtosVendedor").replaceChildren();document.getElementById("estadoHistorico").textContent="Inicia sessão para consultar as tuas encomendas.";document.getElementById("listaHistorico").replaceChildren();return}
+ estado.textContent="Sessão iniciada: "+utilizadorActual.email;document.getElementById("emailPedido").value=utilizadorActual.email;auth.classList.add("hidden");sairBtn.classList.remove("hidden");
+ const {data:adminResult,error:adminError}=await supabaseClient.rpc("is_admin");if(!adminError)souAdmin=adminResult===true;
+ if(souAdmin){nav.classList.remove("hidden");admin.classList.remove("hidden");await carregarPainelAdmin()}else{nav.classList.add("hidden");admin.classList.add("hidden")}
+ await carregarCandidatura();await carregarMeusProdutos();await carregarHistorico()
+}
+async function carregarHistorico(){
+ const estado=document.getElementById("estadoHistorico"),area=document.getElementById("listaHistorico"),botao=document.getElementById("btnHistorico");
+ area.replaceChildren();
+ if(!utilizadorActual){estado.textContent="Inicia sessão para consultar as tuas encomendas.";return}
+ if(botao)botao.disabled=true;
+ estado.textContent="A carregar o teu histórico...";
+ const {data:orders,error}=await supabaseClient.from("orders").select("id,total,status,payment_status,created_at").eq("customer_id",utilizadorActual.id).order("created_at",{ascending:false});
+ if(error){estado.textContent="Não foi possível carregar o histórico: "+error.message;if(botao)botao.disabled=false;return}
+ if(!orders||orders.length===0){estado.textContent="Ainda não tens encomendas registadas.";if(botao)botao.disabled=false;return}
+ estado.textContent="Encontrámos "+orders.length+" encomenda(s).";
+ for(const order of orders){
+  const card=el("div",undefined,"card");
+  card.appendChild(el("h3","Encomenda"));
+  card.appendChild(el("p","Código: "+order.id,"small"));
+  card.appendChild(el("p","Data: "+(order.created_at?new Date(order.created_at).toLocaleString("pt-PT"):"Não indicada")));
+  card.appendChild(el("p","Total: $"+Number(order.total).toFixed(2)+" USD","price"));
+  card.appendChild(el("p","Pagamento: "+String(order.payment_status||"pending").toUpperCase()));
+  card.appendChild(el("p","Estado da encomenda: "+String(order.status||"pending").toUpperCase()));
+  const {data:items,error:itemError}=await supabaseClient.from("order_items").select("product_name,unit_price,quantity,status").eq("order_id",order.id);
+  if(itemError){card.appendChild(el("p","Não foi possível carregar os produtos desta encomenda.","small"))}
+  else if(items&&items.length){
+   card.appendChild(el("h4","Produtos"));
+   items.forEach(item=>{
+    const subtotal=Number(item.unit_price)*Number(item.quantity);
+    card.appendChild(el("p",item.product_name+" — "+item.quantity+" × $"+Number(item.unit_price).toFixed(2)+" = $"+subtotal.toFixed(2)+" | Entrega: "+String(item.status||"pending").toUpperCase()));
+   });
+  }
+  area.appendChild(card);
+ }
+ if(botao)botao.disabled=false;
+}
+async function carregarCandidatura(){
+ if(!utilizadorActual)return;const {data,error}=await supabaseClient.from("seller_applications").select("id,store_name,country,description,status,created_at").eq("user_id",utilizadorActual.id).order("created_at",{ascending:false}).limit(1);
+ const estado=document.getElementById("estadoCandidatura"),area=document.getElementById("areaVendedor");
+ if(error){estado.textContent="Não foi possível consultar a candidatura: "+error.message;console.error(error);return}
+ candidaturaActual=data&&data.length?data[0]:null;
+ estado.textContent=candidaturaActual?"Candidatura: "+candidaturaActual.status+".":"Ainda não enviaste uma candidatura.";
+ area.classList.toggle("hidden",!(candidaturaActual&&candidaturaActual.status==="approved"))
+}
+document.getElementById("formCandidatura").addEventListener("submit",async e=>{
+ e.preventDefault();const msg=document.getElementById("estadoCandidatura");if(!utilizadorActual){msg.textContent="Primeiro cria uma conta ou inicia sessão.";return}
+ if(candidaturaActual&&candidaturaActual.status==="pending"){msg.textContent="Já tens uma candidatura pendente. Aguarda a análise do administrador.";return}
+ const row={user_id:utilizadorActual.id,store_name:document.getElementById("nomeLoja").value.trim(),country:document.getElementById("paisVendedor").value.trim(),description:document.getElementById("descricaoVendedor").value.trim(),status:"pending"};
+ const {error}=await supabaseClient.from("seller_applications").insert(row);if(error){msg.textContent="Não foi possível enviar: "+error.message;return}
+ e.target.reset();msg.textContent="Candidatura enviada. Aguarda a aprovação do administrador.";await carregarCandidatura()
+});
+function nomeFicheiroSeguro(nome){return nome.toLowerCase().replace(/[^a-z0-9._-]/g,"-").replace(/-+/g,"-")}
+async function enviarFotografia(file){
+ if(!file)throw new Error("Escolhe uma fotografia do produto.");
+ const permitidos=["image/jpeg","image/png","image/webp"];
+ if(!permitidos.includes(file.type))throw new Error("Formato não permitido. Usa JPEG, PNG ou WebP.");
+ if(file.size>5*1024*1024)throw new Error("A fotografia deve ter no máximo 5 MB.");
+ const extensao=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+ const caminho=utilizadorActual.id+"/"+crypto.randomUUID()+"-"+nomeFicheiroSeguro(file.name.replace(/\.[^.]+$/,""))+"."+extensao;
+ const {error}=await supabaseClient.storage.from(BUCKET).upload(caminho,file,{contentType:file.type,upsert:false});
+ if(error)throw error;
+ const {data}=supabaseClient.storage.from(BUCKET).getPublicUrl(caminho);
+ if(!data||!data.publicUrl)throw new Error("Não foi possível obter o endereço público da fotografia.");
+ return data.publicUrl
+}
+document.getElementById("formProduto").addEventListener("submit",async e=>{
+ e.preventDefault();const msg=document.getElementById("mensagemProduto");
+ if(!utilizadorActual||!candidaturaActual||candidaturaActual.status!=="approved"){msg.textContent="Apenas vendedores aprovados podem enviar produtos.";return}
+ const nome=document.getElementById("novoNome").value.trim(),descricao=document.getElementById("novaDescricao").value.trim(),preco=Number(document.getElementById("novoPreco").value),file=document.getElementById("fotoProduto").files[0];
+ if(!nome||!Number.isFinite(preco)||preco<=0){msg.textContent="Preenche o nome e um preço válido.";return}
+ const botao=e.target.querySelector('button[type="submit"]');botao.disabled=true;msg.textContent="A enviar fotografia...";
+ let imageUrl;
+ try{imageUrl=await enviarFotografia(file)}catch(err){msg.textContent="Não foi possível enviar a fotografia: "+err.message;botao.disabled=false;return}
+ msg.textContent="Fotografia enviada. A registar produto...";
+ const {error}=await supabaseClient.from("products").insert({seller_id:utilizadorActual.id,name:nome,description:descricao,price:preco,image_url:imageUrl,status:"pending"});
+ botao.disabled=false;
+ if(error){msg.textContent="A fotografia foi enviada, mas o produto não foi registado: "+error.message+" A imagem ficou guardada no Storage.";console.error(error);return}
+ e.target.reset();msg.textContent="Produto e fotografia enviados para aprovação.";await carregarMeusProdutos()
+});
+async function carregarMeusProdutos(){
+ if(!utilizadorActual)return;const {data,error}=await supabaseClient.from("products").select("id,name,description,price,status,image_url").eq("seller_id",utilizadorActual.id).order("created_at",{ascending:false});
+ const area=document.getElementById("produtosVendedor");area.replaceChildren();if(error){area.textContent="Não foi possível carregar os teus produtos: "+error.message;return}
+ meusProdutos=data||[];if(!meusProdutos.length){area.textContent="Ainda não enviaste produtos.";return}
+ meusProdutos.forEach(p=>{const c=el("div",undefined,"card");const im=imagem(p.image_url,p.name);if(im)c.appendChild(im);c.appendChild(el("h3",p.name));c.appendChild(el("p",p.description||"Sem descrição."));c.appendChild(el("p","$"+Number(p.price).toFixed(2)));c.appendChild(el("p","Estado: "+p.status));area.appendChild(c)})
+}
+async function carregarPainelAdmin(){
+ if(!souAdmin)return;
+ const [a,p]=await Promise.all([
+ supabaseClient.from("seller_applications").select("id,user_id,store_name,country,description,status,created_at").eq("status","pending").order("created_at",{ascending:true}),
+ supabaseClient.from("products").select("id,seller_id,name,description,price,status,image_url").eq("status","pending").order("created_at",{ascending:true})
+ ]);
+ const aa=document.getElementById("listaCandidaturas");aa.replaceChildren();
+ if(a.error)aa.textContent="Erro ao carregar candidaturas: "+a.error.message;else if(!a.data.length)aa.textContent="Não há candidaturas pendentes.";else a.data.forEach(x=>{
+ const c=el("div",undefined,"card");c.appendChild(el("h4",x.store_name));c.appendChild(el("p","País: "+x.country));c.appendChild(el("p","Descrição: "+(x.description||"Não indicada")));c.appendChild(el("p","Utilizador: "+x.user_id,"small"));
+ const ok=el("button","Aprovar vendedor"),no=el("button","Rejeitar");no.className="danger";ok.onclick=()=>actualizarCandidatura(x.id,"approved");no.onclick=()=>actualizarCandidatura(x.id,"rejected");c.append(ok,no);aa.appendChild(c)
+ });
+ const pa=document.getElementById("listaProdutosPendentes");pa.replaceChildren();
+ if(p.error)pa.textContent="Erro ao carregar produtos: "+p.error.message;else if(!p.data.length)pa.textContent="Não há produtos pendentes.";else p.data.forEach(x=>{
+ const c=el("div",undefined,"card"),im=imagem(x.image_url,x.name);if(im)c.appendChild(im);c.appendChild(el("h4",x.name));c.appendChild(el("p",x.description||"Sem descrição."));c.appendChild(el("p","$"+Number(x.price).toFixed(2)));
+ const ok=el("button","Aprovar produto"),no=el("button","Rejeitar");no.className="danger";ok.onclick=()=>actualizarProduto(x.id,"approved");no.onclick=()=>actualizarProduto(x.id,"rejected");c.append(ok,no);pa.appendChild(c)
+ });
+ await carregarPagamentosAdmin();
+}
+async function carregarPagamentosAdmin(){
+ const area=document.getElementById("listaPagamentos");area.replaceChildren();
+ const {data,error}=await supabaseClient.from("payments").select("id,order_id,customer_id,payment_method,amount,currency,status,transaction_reference,created_at").eq("status","pending").order("created_at",{ascending:true});
+ if(error){area.textContent="Não foi possível carregar pagamentos: "+error.message;return}
+ if(!data||!data.length){area.textContent="Não há pagamentos pendentes.";return}
+ data.forEach(p=>{
+  const c=el("div",undefined,"card");
+  c.appendChild(el("p","Método: "+p.payment_method.toUpperCase()));
+  c.appendChild(el("p","Valor: "+Number(p.amount).toFixed(2)+" "+p.currency));
+  c.appendChild(el("p","Encomenda: "+p.order_id,"small"));
+  c.appendChild(el("p","Cliente: "+p.customer_id,"small"));
+  const b=el("button","Confirmar após verificar recebimento");
+  b.onclick=async()=>{
+   const ref=prompt("Introduz a referência real da transacção, depois de confirmares o recebimento:");
+   if(!ref||!ref.trim())return;
+   b.disabled=true;
+   const {error:rpcError}=await supabaseClient.rpc("admin_confirm_payment",{p_payment_id:p.id,p_transaction_reference:ref.trim()});
+   if(rpcError){alert("Não foi possível confirmar: "+rpcError.message);b.disabled=false;return}
+   alert("Pagamento marcado como confirmado.");
+   await carregarPagamentosAdmin();
+  };
+  c.appendChild(b);area.appendChild(c);
+ });
+}
+async function actualizarCandidatura(id,status){const {error}=await supabaseClient.from("seller_applications").update({status}).eq("id",id);if(error){alert("Não foi possível actualizar: "+error.message);return}await carregarPainelAdmin()}
+async function actualizarProduto(id,status){const {error}=await supabaseClient.from("products").update({status}).eq("id",id);if(error){alert("Não foi possível actualizar: "+error.message);return}await carregarPainelAdmin();await carregarCatalogo()}
+document.getElementById("formPedido").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const msg=document.getElementById("resultado"),botao=document.getElementById("btnPedido");
+ if(!utilizadorActual){msg.textContent="Inicia sessão na secção Conta antes de criar uma encomenda.";return}
+ if(!carrinho.length){msg.textContent="O carrinho está vazio.";return}
+ const itensAgrupados={};
+ carrinho.forEach(x=>{if(!itensAgrupados[x.id])itensAgrupados[x.id]=0;itensAgrupados[x.id]++});
+ const p_items=Object.entries(itensAgrupados).map(([product_id,quantity])=>({product_id,quantity}));
+ botao.disabled=true;msg.textContent="A criar encomenda na base de dados...";
+ const {data,error}=await supabaseClient.rpc("create_order",{p_items});
+ botao.disabled=false;
+ if(error){msg.textContent="Não foi possível criar a encomenda: "+error.message;return}
+ encomendaActual={id:data,total:carrinho.reduce((s,x)=>s+x.preco,0),nome:document.getElementById("nome").value.trim(),pais:document.getElementById("pais").value.trim()};
+ document.getElementById("idEncomenda").textContent=data;
+ document.getElementById("valorPagamento").textContent=preco(encomendaActual.total);
+ document.getElementById("estadoPagamento").textContent="Encomenda criada. Escolhe M-Pesa, e-Mola ou mKesh para registar o pagamento.";
+ msg.textContent="Encomenda criada com sucesso. Código: "+data+". Agora regista o método de pagamento.";
+ carrinho=[];atualizarCarrinho();e.target.reset();irPara("pagamento");
+});
+async function prepararPagamento(){
+ const estado=document.getElementById("estadoPagamento"),botao=document.getElementById("btnPagamento");
+ if(!utilizadorActual){estado.textContent="Inicia sessão primeiro.";return}
+ if(!encomendaActual){estado.textContent="Cria primeiro uma encomenda.";return}
+ const metodo=document.getElementById("metodo").value;
+ if(!["mpesa","emola","mkesh"].includes(metodo)){estado.textContent="Selecciona M-Pesa, e-Mola ou mKesh.";return}
+ botao.disabled=true;estado.textContent="A registar pagamento pendente...";
+ const {data,error}=await supabaseClient.rpc("create_payment",{p_order_id:encomendaActual.id,p_payment_method:metodo});
+ botao.disabled=false;
+ if(error){estado.textContent="Não foi possível registar o pagamento: "+error.message;return}
+ estado.textContent="Pagamento pendente registado. Referência interna: "+data+". Ainda não foi transferido dinheiro. Aguarda as instruções oficiais de pagamento.";contactoWhats("Olá! Sou "+encomendaActual.nome+" ("+encomendaActual.pais+"). Encomenda "+encomendaActual.id+", total "+preco(encomendaActual.total)+", método "+metodo.toUpperCase()+". Referência "+data+". Envio o comprovativo.");
+}
+supabaseClient.auth.onAuthStateChange(()=>{setTimeout(()=>actualizarSessao(),0)});
+async function iniciarAplicacao(){mostrarContactos();atualizarCarrinho();await carregarCatalogo();await actualizarSessao()}
+iniciarAplicacao();
+</script>
+</body>
+</html>
